@@ -344,6 +344,37 @@ body {
     box-shadow: 0 0 16px rgba(59, 130, 246, 0.15);
 }
 
+.clear-search-btn {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+}
+
+.clear-search-btn:hover {
+    color: var(--color-primary);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+body.light-theme .clear-search-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.clear-search-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
 /* Buttons Styling */
 .btn {
     display: inline-flex;
@@ -1170,6 +1201,37 @@ body.light-theme .btn-secondary:hover {
 
 body.light-theme .quick-filters .filter-btn:hover {
     background: rgba(0, 0, 0, 0.03);
+}
+
+/* Smooth transitions for theme toggle */
+body, 
+.sidebar, 
+.release-card, 
+.btn, 
+#search-input, 
+.modal-card, 
+.toast, 
+.stat-card,
+.quick-filters,
+.brand-info h2 {
+    transition: background 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* Custom focus outline for keyboard accessibility */
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+.release-card:focus-visible,
+.filter-btn:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 3px;
+}
+
+/* Copied button feedback state */
+.copy-action-btn.copied {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: var(--cat-feature) !important;
+    border-color: rgba(16, 185, 129, 0.5) !important;
 }
 
 

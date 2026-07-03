@@ -22,6 +22,8 @@ const exportCsvBtn = document.getElementById('export-csv-btn');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const sunIcon = themeToggleBtn.querySelector('.sun-icon');
 const moonIcon = themeToggleBtn.querySelector('.moon-icon');
+const clearSearchBtn = document.getElementById('clear-search-btn');
+const selectAllBtn = document.getElementById('select-all-btn');
 
 // Stats Elements
 const statTotal = document.getElementById('stat-total');
@@ -72,6 +74,15 @@ function setupEventListeners() {
 
     // Theme Toggle
     themeToggleBtn.addEventListener('click', toggleTheme);
+
+    // Clear Search Input
+    clearSearchBtn.addEventListener('click', clearSearchInput);
+
+    // Select All Visible Toggle
+    selectAllBtn.addEventListener('click', toggleSelectAllVisible);
+
+    // Global keyboard listeners (Escape to close modal, / to focus search)
+    document.addEventListener('keydown', handleGlobalKeydowns);
 
     // Search and Filters
     searchInput.addEventListener('input', (e) => {
@@ -193,6 +204,22 @@ function applyFiltersAndSearch() {
         return categoryMatch && textMatch;
     });
 
+    // Show or hide clear search button
+    if (searchQuery) {
+        clearSearchBtn.classList.remove('hidden');
+    } else {
+        clearSearchBtn.classList.add('hidden');
+    }
+
+    // Toggle select all button visibility based on filtered results
+    if (filteredUpdates.length > 0) {
+        selectAllBtn.classList.remove('hidden');
+        const allFilteredSelected = filteredUpdates.every(u => selectedUpdates.has(u.id));
+        selectAllBtn.textContent = allFilteredSelected ? 'Deselect All' : 'Select All Visible';
+    } else {
+        selectAllBtn.classList.add('hidden');
+    }
+
     renderCards();
 }
 
@@ -204,6 +231,12 @@ function renderCards() {
     if (filteredUpdates.length === 0) {
         releaseGrid.classList.add('hidden');
         emptyState.classList.remove('hidden');
+        selectAllBtn.classList.add('hidden');
+        
+        // Dynamic Empty State Guidance
+        const catLabel = currentFilterCategory === 'all' ? 'any category' : `the "${currentFilterCategory}" category`;
+        const queryLabel = searchQuery ? ` matching "${searchQuery}"` : '';
+        emptyState.querySelector('p').textContent = `Try adjusting your search keywords or filter category. There are no updates in ${catLabel}${queryLabel}.`;
         return;
     }
 
@@ -401,7 +434,8 @@ function openTweetModal(updates) {
     // Focus composer area
     setTimeout(() => {
         tweetTextarea.focus();
-        tweetTextarea.setSelectionRange(0, 0); // Put cursor at start
+        const len = tweetTextarea.value.length;
+        tweetTextarea.setSelectionRange(len, len); // Put cursor at end for easier editing
     }, 100);
 }
 
@@ -509,6 +543,27 @@ window.copyToClipboard = async function(id) {
     try {
         await navigator.clipboard.writeText(update.content_text);
         showToast('Copied update text to clipboard!', 'success');
+        
+        // Localized feedback on Copy Button
+        const card = document.querySelector(`.release-card[data-id="${id}"]`);
+        if (card) {
+            const copyBtn = card.querySelector('.copy-action-btn');
+            if (copyBtn) {
+                const originalHtml = copyBtn.innerHTML;
+                copyBtn.innerHTML = `
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Copied!
+                `;
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalHtml;
+                    copyBtn.classList.remove('copied');
+                }, 1500);
+            }
+        }
     } catch (err) {
         console.error('Failed to copy text: ', err);
         showToast('Failed to copy to clipboard', 'error');
@@ -577,5 +632,44 @@ function toggleTheme() {
         sunIcon.classList.remove('hidden');
         moonIcon.classList.add('hidden');
         showToast('Switched to Dark Mode!', 'success');
+    }
+}
+
+// Clear Search Input field
+function clearSearchInput() {
+    searchInput.value = '';
+    searchQuery = '';
+    clearSearchBtn.classList.add('hidden');
+    applyFiltersAndSearch();
+    searchInput.focus();
+}
+
+// Batch toggle selected state of all currently visible updates
+function toggleSelectAllVisible() {
+    const allFilteredSelected = filteredUpdates.every(u => selectedUpdates.has(u.id));
+    
+    if (allFilteredSelected) {
+        filteredUpdates.forEach(u => selectedUpdates.delete(u.id));
+    } else {
+        filteredUpdates.forEach(u => selectedUpdates.add(u.id));
+    }
+    
+    renderCards();
+    updateSelectionBar();
+    
+    selectAllBtn.textContent = allFilteredSelected ? 'Select All Visible' : 'Deselect All';
+}
+
+// Global Keydown Handler for shortcuts
+function handleGlobalKeydowns(e) {
+    // Focus search on "/" key (ignore if typing in fields)
+    if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInput.focus();
+    }
+    
+    // Close modal on Escape
+    if (e.key === 'Escape' && !tweetModal.classList.contains('hidden')) {
+        closeTweetModal();
     }
 }

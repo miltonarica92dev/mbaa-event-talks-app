@@ -78,6 +78,12 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                     <input type="text" id="search-input" placeholder="Search release notes (e.g. TimesFM, billing, vector)...">
+                    <button id="clear-search-btn" class="clear-search-btn hidden" title="Clear Search" aria-label="Clear Search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
                 </div>
 
                 <div class="header-actions">
@@ -118,7 +124,10 @@
 
             <!-- Active filters indicator / status -->
             <div class="status-bar">
-                <div class="feed-status" id="feed-status-msg">Loading feed...</div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="feed-status" id="feed-status-msg">Loading feed...</div>
+                    <button id="select-all-btn" class="btn btn-text btn-sm hidden" style="padding: 0.25rem 0.5rem;">Select All Visible</button>
+                </div>
                 <div class="selection-status hidden" id="selection-status-bar">
                     <span id="selection-count">0 updates selected</span>
                     <button id="tweet-selected-btn" class="btn btn-accent btn-sm">
