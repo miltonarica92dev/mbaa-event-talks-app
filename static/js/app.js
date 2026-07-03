@@ -18,6 +18,7 @@ const refreshIcon = document.getElementById('refresh-icon');
 const retryBtn = document.getElementById('retry-btn');
 const searchInput = document.getElementById('search-input');
 const filterBtns = document.querySelectorAll('.filter-btn');
+const exportCsvBtn = document.getElementById('export-csv-btn');
 
 // Stats Elements
 const statTotal = document.getElementById('stat-total');
@@ -54,6 +55,9 @@ function setupEventListeners() {
     // Refresh & Retry
     refreshBtn.addEventListener('click', () => fetchReleases(true));
     retryBtn.addEventListener('click', () => fetchReleases(true));
+
+    // Export to CSV
+    exportCsvBtn.addEventListener('click', exportReleasesToCSV);
 
     // Search and Filters
     searchInput.addEventListener('input', (e) => {
@@ -224,12 +228,22 @@ function renderCards() {
                     </svg>
                     Source Release
                 </a>
-                <button class="tweet-action-btn" onclick="event.stopPropagation(); shareSingleTweet('${update.id}');">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                    </svg>
-                    Tweet Update
-                </button>
+                <div class="card-actions">
+                    <button class="copy-action-btn" onclick="event.stopPropagation(); copyToClipboard('${update.id}');" title="Copy text to clipboard">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 1 1 0-4h1"></path>
+                            <path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="tweet-action-btn" onclick="event.stopPropagation(); shareSingleTweet('${update.id}');">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        Tweet Update
+                    </button>
+                </div>
             </div>
         `;
 
@@ -471,4 +485,67 @@ function showToast(message, type = 'success') {
     setTimeout(() => {
         toast.remove();
     }, 5000);
+}
+
+// Copy update text to clipboard
+window.copyToClipboard = async function(id) {
+    const update = allUpdates.find(u => u.id === id);
+    if (!update) return;
+
+    try {
+        await navigator.clipboard.writeText(update.content_text);
+        showToast('Copied update text to clipboard!', 'success');
+    } catch (err) {
+        console.error('Failed to copy text: ', err);
+        showToast('Failed to copy to clipboard', 'error');
+    }
+}
+
+// Export release notes to CSV
+function exportReleasesToCSV() {
+    // If there are selected updates, export only selected ones. Otherwise, export currently filtered ones.
+    const itemsToExport = selectedUpdates.size > 0 ? getSelectedUpdatesList() : filteredUpdates;
+
+    if (itemsToExport.length === 0) {
+        showToast('No updates available to export.', 'error');
+        return;
+    }
+
+    // Define CSV Headers
+    const headers = ['Date', 'Category', 'Description (Plain Text)', 'Link'];
+    
+    // Convert items to CSV rows, properly escaping double quotes
+    const rows = itemsToExport.map(item => {
+        return [
+            item.date,
+            item.category,
+            item.content_text,
+            item.link
+        ].map(val => {
+            // Escape double quotes by doubling them, and wrap value in double quotes
+            const cleanVal = (val || '').replace(/"/g, '""');
+            return `"${cleanVal}"`;
+        }).join(',');
+    });
+
+    // Combine headers and rows
+    const csvContent = [headers.join(','), ...rows].join('\n');
+
+    // Create a Blob and download it
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    // Format file name with timestamp
+    const timestamp = new Date().toISOString().split('T')[0];
+    const exportType = selectedUpdates.size > 0 ? 'selected' : 'filtered';
+    link.setAttribute('href', url);
+    link.setAttribute('download', `bigquery_releases_${exportType}_${timestamp}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast(`Successfully exported ${itemsToExport.length} updates to CSV!`, 'success');
 }
