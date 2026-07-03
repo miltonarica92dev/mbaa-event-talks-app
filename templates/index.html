@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub</title>
+    <meta name="description" content="Stay updated with the latest Google Cloud BigQuery release notes and share updates instantly.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Glow effects background -->
+        <div class="glow-bg">
+            <div class="glow-sphere glow-1"></div>
+            <div class="glow-sphere glow-2"></div>
+        </div>
+
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/Atom">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-info">
+                    <h2>BQ Release Hub</h2>
+                    <span>Google BigQuery Updates</span>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <span class="stat-label">Total Updates</span>
+                    <span class="stat-value" id="stat-total">-</span>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card mini">
+                        <span class="stat-label">Features</span>
+                        <span class="stat-value feature" id="stat-features">-</span>
+                    </div>
+                    <div class="stat-card mini">
+                        <span class="stat-label">Changes</span>
+                        <span class="stat-value change" id="stat-changes">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-filters">
+                <h3>Filter by Category</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-category="all">All Updates</button>
+                    <button class="filter-btn" data-category="Feature">Features</button>
+                    <button class="filter-btn" data-category="Change">Changes</button>
+                    <button class="filter-btn" data-category="Deprecated">Deprecated</button>
+                    <button class="filter-btn" data-category="General">General/Other</button>
+                </div>
+            </div>
+
+            <div class="footer-info">
+                <p>Data synced from official BQ RSS Feed.</p>
+                <div class="last-sync" id="sync-time">Last synced: Never</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="header-bar">
+                <div class="search-container">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search release notes (e.g. TimesFM, billing, vector)...">
+                </div>
+
+                <div class="header-actions">
+                    <button id="refresh-btn" class="btn btn-primary" title="Refresh release notes">
+                        <svg class="refresh-icon" id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span>Refresh Feed</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Active filters indicator / status -->
+            <div class="status-bar">
+                <div class="feed-status" id="feed-status-msg">Loading feed...</div>
+                <div class="selection-status hidden" id="selection-status-bar">
+                    <span id="selection-count">0 updates selected</span>
+                    <button id="tweet-selected-btn" class="btn btn-accent btn-sm">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        Tweet Selection
+                    </button>
+                    <button id="clear-selection-btn" class="btn btn-text btn-sm">Clear</button>
+                </div>
+            </div>
+
+            <!-- Feed Grid -->
+            <div class="feed-container" id="feed-container">
+                <!-- Loading State -->
+                <div class="loading-state" id="loading-state">
+                    <div class="spinner-container">
+                        <div class="glowing-spinner"></div>
+                    </div>
+                    <p>Fetching the latest BigQuery release notes...</p>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-state hidden" id="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Failed to load release notes</h3>
+                    <p id="error-msg">Something went wrong while connecting to the RSS feed.</p>
+                    <button id="retry-btn" class="btn btn-secondary">Try Again</button>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state hidden" id="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No matching updates found</h3>
+                    <p>Try adjusting your search keywords or filter category.</p>
+                </div>
+
+                <!-- Feed Grid for Cards -->
+                <div class="release-grid hidden" id="release-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div class="modal-overlay hidden" id="tweet-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Compose Tweet</h3>
+                <button class="close-btn" id="close-modal-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-tip">Refine your tweet text below. We've drafted a summary for you:</p>
+                <div class="tweet-composer-container">
+                    <textarea id="tweet-textarea" rows="5" maxlength="280"></textarea>
+                    <div class="tweet-footer">
+                        <span class="char-counter" id="char-counter">0 / 280</span>
+                        <span class="error-hint hidden" id="char-warning">Exceeds X/Twitter character limit!</span>
+                    </div>
+                </div>
+                <div class="tweet-preview-label">Previewing text link attachment:</div>
+                <div class="tweet-link-preview" id="tweet-link-preview">
+                    <div class="link-domain">docs.cloud.google.com</div>
+                    <div class="link-title" id="preview-title">BigQuery Release Notes</div>
+                    <div class="link-desc" id="preview-desc">Official BigQuery release details.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-tweet-btn">Cancel</button>
+                <button class="btn btn-accent" id="post-tweet-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    Tweet Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
