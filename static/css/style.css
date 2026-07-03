@@ -1089,3 +1089,87 @@ body {
     border-color: rgba(16, 185, 129, 0.3);
 }
 
+/* Light Theme Variable Overrides and Styling */
+body.light-theme {
+    --bg-primary: #F1F5F9;
+    --bg-surface: rgba(255, 255, 255, 0.7);
+    --bg-surface-solid: #FFFFFF;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --border-hover: rgba(0, 0, 0, 0.16);
+    --color-primary: #0F172A;
+    --color-secondary: #475569;
+    --color-muted: #64748B;
+    
+    --cat-feature-bg: rgba(16, 185, 129, 0.08);
+    --cat-change-bg: rgba(59, 130, 246, 0.08);
+    --cat-deprecated-bg: rgba(245, 158, 11, 0.08);
+    --cat-general-bg: rgba(100, 116, 139, 0.08);
+}
+
+body.light-theme .glow-sphere {
+    opacity: 0.04;
+}
+
+body.light-theme .sidebar {
+    background: rgba(248, 250, 252, 0.95);
+    border-right-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light-theme .brand-info h2 {
+    background: linear-gradient(to right, #0F172A, #334155);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .modal-overlay {
+    background: rgba(15, 23, 42, 0.3);
+}
+
+body.light-theme .tweet-composer-container {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+body.light-theme .card-body code {
+    background: rgba(0, 0, 0, 0.05);
+    color: #DB2777;
+}
+
+body.light-theme .tweet-link-preview {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme .release-card:hover {
+    background: rgba(255, 255, 255, 0.95);
+}
+
+body.light-theme .release-card::before {
+    background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(0, 0, 0, 0.02), transparent 40%);
+}
+
+body.light-theme .toast {
+    background: rgba(255, 255, 255, 0.98);
+    color: #0F172A;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme .toast.success {
+    background: rgba(240, 253, 244, 0.98);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+body.light-theme .btn-secondary {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #0F172A;
+}
+
+body.light-theme .btn-secondary:hover {
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+body.light-theme .quick-filters .filter-btn:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+

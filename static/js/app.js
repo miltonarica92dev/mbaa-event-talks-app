@@ -19,6 +19,9 @@ const retryBtn = document.getElementById('retry-btn');
 const searchInput = document.getElementById('search-input');
 const filterBtns = document.querySelectorAll('.filter-btn');
 const exportCsvBtn = document.getElementById('export-csv-btn');
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const sunIcon = themeToggleBtn.querySelector('.sun-icon');
+const moonIcon = themeToggleBtn.querySelector('.moon-icon');
 
 // Stats Elements
 const statTotal = document.getElementById('stat-total');
@@ -46,6 +49,14 @@ const closeModalBtn = document.getElementById('close-modal-btn');
 
 // Fetch release notes on page load
 document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    }
+    
     fetchReleases(false);
     setupEventListeners();
 });
@@ -58,6 +69,9 @@ function setupEventListeners() {
 
     // Export to CSV
     exportCsvBtn.addEventListener('click', exportReleasesToCSV);
+
+    // Theme Toggle
+    themeToggleBtn.addEventListener('click', toggleTheme);
 
     // Search and Filters
     searchInput.addEventListener('input', (e) => {
@@ -548,4 +562,20 @@ function exportReleasesToCSV() {
     document.body.removeChild(link);
     
     showToast(`Successfully exported ${itemsToExport.length} updates to CSV!`, 'success');
+}
+
+// Toggle page color scheme (Dark / Light)
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    
+    if (isLight) {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        showToast('Switched to Light Mode!', 'success');
+    } else {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        showToast('Switched to Dark Mode!', 'success');
+    }
 }
